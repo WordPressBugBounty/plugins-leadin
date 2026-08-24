@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'hubspot/leadin-wordpress-plugin',
-        'pretty_version' => '11.3.70',
-        'version' => '11.3.70.0',
-        'reference' => '3cb9f56936ed65a0b9a3f1e069665db7bb18da9c',
+        'pretty_version' => '11.3.71',
+        'version' => '11.3.71.0',
+        'reference' => 'bb1cb310f3ac0b93fb4d4efb6342fbee7ff86207',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -11,9 +11,9 @@
     ),
     'versions' => array(
         'hubspot/leadin-wordpress-plugin' => array(
-            'pretty_version' => '11.3.70',
-            'version' => '11.3.70.0',
-            'reference' => '3cb9f56936ed65a0b9a3f1e069665db7bb18da9c',
+            'pretty_version' => '11.3.71',
+            'version' => '11.3.71.0',
+            'reference' => 'bb1cb310f3ac0b93fb4d4efb6342fbee7ff86207',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

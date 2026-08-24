@@ -20,7 +20,14 @@ export function useGetEmbedder() {
           accessToken: string;
           expiresIn: number;
         }) => {
-          setEmbedder(getOrCreateBackgroundApp(accessToken, expiresIn));
+          const app = getOrCreateBackgroundApp(accessToken, expiresIn);
+          if (app) {
+            setEmbedder(app);
+          } else {
+            // Embedder script failed to load — surface the error UI instead
+            // of leaving the caller stuck in a loading state.
+            setErrorStatus(500);
+          }
         }
       )
       .catch((err: any) => setErrorStatus((err && err.status) || 500));

@@ -1,3 +1,6 @@
+= 11.3.71 (2026-08-20) =
+* Fix TypeError crash when the HubSpot embedder script has not loaded by guarding against undefined IntegratedAppOptions in the background app
+
 = 11.3.70 (2026-08-12) =
 * Fix reverse proxy returning a 500 "Error retrieving content" error in browsers by not forwarding the client Accept-Encoding header, which caused Brotli responses WordPress cannot decode
 * Fix reverse proxy collapsing multiple Set-Cookie response headers into the literal "Set-Cookie: Array"
@@ -300,7 +303,4 @@ Strip cf-connecting-ip header from reverse proxied requests
 
 = 8.16.0 (2022-08-17) =
 * Made upgrade link open up in a new tab instead of the iframe
-
-= 8.15.139 (2022-08-04) =
-* Fix for content type customization
 

@@ -32,6 +32,9 @@ export const getOrCreateBackgroundApp = (accessToken = '', expiresIn = 0) => {
     return (window as any).LeadinBackgroundApp;
   }
   const { IntegratedAppEmbedder, IntegratedAppOptions }: any = window;
+  if (!IntegratedAppEmbedder || typeof IntegratedAppOptions !== 'function') {
+    return null;
+  }
   const options = new IntegratedAppOptions()
     .setLocale(locale)
     .setDeviceId(deviceId)

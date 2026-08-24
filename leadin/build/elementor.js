@@ -3394,6 +3394,9 @@ var getOrCreateBackgroundApp = function getOrCreateBackgroundApp() {
   var _window = window,
     IntegratedAppEmbedder = _window.IntegratedAppEmbedder,
     IntegratedAppOptions = _window.IntegratedAppOptions;
+  if (!IntegratedAppEmbedder || typeof IntegratedAppOptions !== 'function') {
+    return null;
+  }
   var options = new IntegratedAppOptions().setLocale(_constants_leadinConfig__WEBPACK_IMPORTED_MODULE_0__.locale).setDeviceId(_constants_leadinConfig__WEBPACK_IMPORTED_MODULE_0__.deviceId).setLeadinConfig(getLeadinConfig()).setAccessToken(accessToken, expiresIn);
   var embedder = new IntegratedAppEmbedder('integrated-plugin-proxy', _constants_leadinConfig__WEBPACK_IMPORTED_MODULE_0__.portalId, _constants_leadinConfig__WEBPACK_IMPORTED_MODULE_0__.hubspotBaseUrl, function () {}).setOptions(options);
   embedder.attachTo(document.body, false);
@@ -3494,7 +3497,14 @@ function useGetEmbedder() {
     (0,_api_wordpressApiClient__WEBPACK_IMPORTED_MODULE_2__.fetchAccessToken)().then(function (_ref) {
       var accessToken = _ref.accessToken,
         expiresIn = _ref.expiresIn;
-      setEmbedder((0,_backgroundAppUtils__WEBPACK_IMPORTED_MODULE_3__.getOrCreateBackgroundApp)(accessToken, expiresIn));
+      var app = (0,_backgroundAppUtils__WEBPACK_IMPORTED_MODULE_3__.getOrCreateBackgroundApp)(accessToken, expiresIn);
+      if (app) {
+        setEmbedder(app);
+      } else {
+        // Embedder script failed to load — surface the error UI instead
+        // of leaving the caller stuck in a loading state.
+        setErrorStatus(500);
+      }
     })["catch"](function (err) {
       return setErrorStatus(err && err.status || 500);
     });
