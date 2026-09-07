@@ -2106,13 +2106,41 @@ function PreviewForm(_ref) {
       inputEl.current.innerHTML = '';
       var isQa = _constants_leadinConfig__WEBPACK_IMPORTED_MODULE_3__.formsScriptPayload.includes('qa');
       if (isFormV4) {
-        var container = document.createElement('div');
+        // WP 6.3+ renders the block-editor canvas inside an iframe
+        // (iframe[name="editor-canvas"]). The block's DOM lives in that iframe,
+        // but our React runs in the top window's JS realm, so the global
+        // `document` here is the TOP frame's document, not the iframe's. The v4
+        // forms embed script scans its executing context's local `document`
+        // (getElementsByClassName('hs-form-frame') + MutationObserver on
+        // document.body) and has no programmatic create() API. So both the
+        // placeholder and the embed script must live in the IFRAME's document
+        // for hydration to happen. Route everything through the placeholder's
+        // ownerDocument to target the correct realm.
+        var doc = inputEl.current.ownerDocument;
+        var container = doc.createElement('div');
         container.classList.add('hs-form-frame');
         container.dataset.region = _constants_leadinConfig__WEBPACK_IMPORTED_MODULE_3__.hublet;
         container.dataset.formId = formId;
         container.dataset.portalId = portalId.toString();
         container.dataset.env = isQa ? 'qa' : '';
         inputEl.current.appendChild(container);
+        // Derive the portal-specific embed URL from the v2 script URL: take its
+        // host (origin) so we follow whatever host a PHP filter applies to the
+        // v2 URL, and append the v4 embed path. Inject it into the iframe's
+        // document so it executes in the iframe window and scans the iframe
+        // document where the placeholder is. Running post-mount means doc.body
+        // exists, so the script's MutationObserver initializes without the
+        // "not a Node" crash seen when it's loaded too early in the iframe
+        // head. One copy per iframe window is enough — its MutationObserver
+        // hydrates any later placeholders too.
+        var v4EmbedUrl = _constants_leadinConfig__WEBPACK_IMPORTED_MODULE_3__.formsScript ? "".concat(new URL(_constants_leadinConfig__WEBPACK_IMPORTED_MODULE_3__.formsScript).origin, "/forms/embed/").concat(portalId, ".js") : '';
+        var v4AlreadyPresent = !v4EmbedUrl || !!doc.querySelector("script[src=\"".concat(v4EmbedUrl, "\"]"));
+        if (v4EmbedUrl && !v4AlreadyPresent) {
+          var embedScript = doc.createElement('script');
+          embedScript.src = v4EmbedUrl;
+          embedScript.defer = true;
+          doc.body.appendChild(embedScript);
+        }
       } else {
         var additionalParams = isQa ? {
           env: 'qa'
@@ -2647,21 +2675,60 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var react__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var _UIComponents_UIOverlay__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../UIComponents/UIOverlay */ "./scripts/shared/UIComponents/UIOverlay.ts");
 /* harmony import */ var _Common_PreviewDisabled__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../Common/PreviewDisabled */ "./scripts/shared/Common/PreviewDisabled.tsx");
+/* harmony import */ var _constants_leadinConfig__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../constants/leadinConfig */ "./scripts/constants/leadinConfig.ts");
 
 
 
 
+
+function getHbspt(win) {
+  if (!win) {
+    return undefined;
+  }
+  return win.hbspt;
+}
 function PreviewForm(_ref) {
   var url = _ref.url,
     fullSiteEditor = _ref.fullSiteEditor;
   var inputEl = (0,react__WEBPACK_IMPORTED_MODULE_1__.useRef)(null);
   (0,react__WEBPACK_IMPORTED_MODULE_1__.useEffect)(function () {
-    if (inputEl.current) {
-      //@ts-expect-error Hubspot global
-      var hbspt = window.parent.hbspt || window.hbspt;
-      hbspt.meetings.create('.meetings-iframe-container');
+    var el = inputEl.current;
+    if (!el) {
+      return;
     }
-  }, [url, inputEl]);
+    // WP 6.3+ renders the block-editor canvas inside an iframe
+    // (iframe[name="editor-canvas"]). The `.meetings-iframe-container` lives in
+    // that iframe's document, but `hbspt.meetings.create(selector)` resolves the
+    // selector against the document of the realm `hbspt` belongs to. The
+    // top-frame hbspt therefore scans the top document and never finds the
+    // container, so the preview stays blank. Run the embed in the container's
+    // own realm: reuse that realm's hbspt if it is already present, otherwise
+    // inject MeetingsEmbedCode into that document and create once it loads.
+    // (Mirrors the v4 form block fix.)
+    var doc = el.ownerDocument;
+    var win = doc.defaultView;
+    var create = function create() {
+      var hbspt = getHbspt(win) || getHbspt(window.parent) || getHbspt(window);
+      if (hbspt && hbspt.meetings) {
+        hbspt.meetings.create('.meetings-iframe-container');
+      }
+    };
+    var realmHbspt = getHbspt(win);
+    if (realmHbspt && realmHbspt.meetings) {
+      create();
+      return;
+    }
+    var existing = doc.querySelector("script[src=\"".concat(_constants_leadinConfig__WEBPACK_IMPORTED_MODULE_4__.meetingsScript, "\"]"));
+    if (existing) {
+      existing.addEventListener('load', create);
+      return;
+    }
+    var script = doc.createElement('script');
+    script.src = _constants_leadinConfig__WEBPACK_IMPORTED_MODULE_4__.meetingsScript;
+    script.defer = true;
+    script.addEventListener('load', create);
+    doc.body.appendChild(script);
+  }, [url]);
   if (fullSiteEditor) {
     return (0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)(_Common_PreviewDisabled__WEBPACK_IMPORTED_MODULE_3__["default"], {});
   }
