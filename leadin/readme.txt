@@ -6,7 +6,7 @@ Tags: CRM, Marketing, Live Chat, Forms, Analytics
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.2
-Stable tag: 11.3.73
+Stable tag: 11.3.75
 
 The CRM, Sales, and Marketing WordPress plugin to grow your business better.
 
@@ -395,12 +395,12 @@ Please visit the <a href="https://community.hubspot.com/?utm_source=wordpress-pl
 == Changelog ==
 
 <a href="http://plugins.svn.wordpress.org/leadin/trunk/changelog.txt" target="_blank">Full changelog here</a>
-- Current version: 11.3.73
-- Version release date: 2026-09-07
+- Current version: 11.3.75
+- Version release date: 2026-09-16
 
-= 11.3.73 (2026-09-07) =
-* Fix HubSpot meeting Gutenberg block preview not rendering in the WordPress 6.3+ block editor
+= 11.3.75 (2026-09-16) =
+* Fix Elementor HubSpot form and meeting blocks not being selectable in the editor when the embed renders as an iframe
 
-= 11.3.72 (2026-09-04) =
-* Fix HubSpot form Gutenberg block preview not rendering in the WordPress 6.3+ block editor
+= 11.3.74 (2026-09-16) =
+* Fix HubSpot widgets showing "Unable to load HubSpot" when the embedder script arrives late by waiting for it before failing, and report the failure when it does not arrive
 
