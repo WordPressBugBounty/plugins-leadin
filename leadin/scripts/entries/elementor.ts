@@ -8,9 +8,6 @@ const MAX_POLL_TIMEOUT = 30000;
 
 const registerElementorWidgets = () => {
   initBackgroundApp(() => {
-    let FormWidget: any;
-    let MeetingsWidget: any;
-
     const leadinSelectFormItemView = elementorWidget(
       //@ts-expect-error global
       window.elementor,
@@ -20,15 +17,16 @@ const registerElementorWidgets = () => {
         containerSelector: '.hubspot-form-edit-mode',
       },
       (controlContainer: any, widgetContainer: any, setValue: Function) => {
-        FormWidget = new registerFormWidget(
+        const formWidget = new registerFormWidget(
           controlContainer,
           widgetContainer,
           setValue
         );
-        FormWidget.render();
+        formWidget.render();
+        return formWidget;
       },
-      () => {
-        FormWidget.done();
+      (formWidget: any) => {
+        formWidget.done();
       }
     );
 
@@ -41,15 +39,16 @@ const registerElementorWidgets = () => {
         containerSelector: '.hubspot-meeting-edit-mode',
       },
       (controlContainer: any, widgetContainer: any, setValue: Function) => {
-        MeetingsWidget = new registerMeetingsWidget(
+        const meetingsWidget = new registerMeetingsWidget(
           controlContainer,
           widgetContainer,
           setValue
         );
-        MeetingsWidget.render();
+        meetingsWidget.render();
+        return meetingsWidget;
       },
-      () => {
-        MeetingsWidget.done();
+      (meetingsWidget: any) => {
+        meetingsWidget.done();
       }
     );
 

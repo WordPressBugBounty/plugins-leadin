@@ -6,7 +6,7 @@ Tags: CRM, Marketing, Live Chat, Forms, Analytics
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.2
-Stable tag: 11.3.75
+Stable tag: 11.3.82
 
 The CRM, Sales, and Marketing WordPress plugin to grow your business better.
 
@@ -395,12 +395,12 @@ Please visit the <a href="https://community.hubspot.com/?utm_source=wordpress-pl
 == Changelog ==
 
 <a href="http://plugins.svn.wordpress.org/leadin/trunk/changelog.txt" target="_blank">Full changelog here</a>
-- Current version: 11.3.75
-- Version release date: 2026-09-16
+- Current version: 11.3.82
+- Version release date: 2026-11-03
 
-= 11.3.75 (2026-09-16) =
-* Fix Elementor HubSpot form and meeting blocks not being selectable in the editor when the embed renders as an iframe
+= 11.3.82 (2026-11-03) =
+* Fix HubSpot widgets intermittently failing to load in the Elementor editor with a CORS error by loading the embedder script with crossorigin="anonymous", so a cached no-CORS copy is never reused for a CORS request
 
-= 11.3.74 (2026-09-16) =
-* Fix HubSpot widgets showing "Unable to load HubSpot" when the embedder script arrives late by waiting for it before failing, and report the failure when it does not arrive
+= 11.3.78 (2026-09-17) =
+* Fix Elementor HubSpot blocks not reopening in edit mode after being deselected, caused by an unguarded teardown throwing inside the editor's destroy chain
 

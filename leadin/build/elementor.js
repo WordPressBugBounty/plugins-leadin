@@ -1083,24 +1083,27 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (/* binding */ elementorWidget)
 /* harmony export */ });
-function elementorWidget(elementor, options, callback) {
-  var done = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : function () {};
+function elementorWidget(elementor, options, create) {
+  var destroy = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : function () {};
   return elementor.modules.controls.BaseData.extend({
     onReady: function onReady() {
       var self = this;
       var controlContainer = this.ui.contentEditable.prevObject[0].querySelector(options.controlSelector);
-      var widgetContainer = this.options.element.$el[0].querySelector(options.containerSelector);
-      if (widgetContainer) {
-        callback(controlContainer, widgetContainer, function (args) {
+      var attachWidget = function attachWidget(widgetContainer) {
+        if (!widgetContainer) {
+          return;
+        }
+        self.leadinWidget = create(controlContainer, widgetContainer, function (args) {
           return self.setValue(args);
         });
+      };
+      var widgetContainer = this.options.element.$el[0].querySelector(options.containerSelector);
+      if (widgetContainer) {
+        attachWidget(widgetContainer);
       } else {
         //@ts-expect-error global
         window.elementorFrontend.hooks.addAction("frontend/element_ready/".concat(options.widgetName, ".default"), function (element) {
-          widgetContainer = element[0].querySelector(options.containerSelector);
-          callback(controlContainer, widgetContainer, function (args) {
-            return self.setValue(args);
-          });
+          attachWidget(element[0].querySelector(options.containerSelector));
         });
       }
     },
@@ -1110,7 +1113,15 @@ function elementorWidget(elementor, options, callback) {
     onBeforeDestroy: function onBeforeDestroy() {
       //@ts-expect-error global
       window.elementorFrontend.hooks.removeAction("frontend/element_ready/".concat(options.widgetName, ".default"));
-      done();
+      // The widget can be torn down before it ever rendered, when the preview has
+      // not drawn the container yet. Destroying unconditionally threw inside
+      // Marionette's destroy chain, which left the panel unable to reopen the
+      // control until the editor was reloaded.
+      if (!this.leadinWidget) {
+        return;
+      }
+      destroy(this.leadinWidget);
+      this.leadinWidget = null;
     }
   });
 }
@@ -3399,18 +3410,21 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   "initApp": () => (/* binding */ initApp),
 /* harmony export */   "initAppOnReady": () => (/* binding */ initAppOnReady)
 /* harmony export */ });
-/* harmony import */ var jquery__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! jquery */ "jquery");
-/* harmony import */ var jquery__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(jquery__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _lib_Raven__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../lib/Raven */ "./scripts/lib/Raven.ts");
-
+/* harmony import */ var _lib_Raven__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../lib/Raven */ "./scripts/lib/Raven.ts");
 
 function initApp(initFn) {
-  (0,_lib_Raven__WEBPACK_IMPORTED_MODULE_1__.configureRaven)();
-  _lib_Raven__WEBPACK_IMPORTED_MODULE_1__["default"].context(initFn);
+  (0,_lib_Raven__WEBPACK_IMPORTED_MODULE_0__.configureRaven)();
+  _lib_Raven__WEBPACK_IMPORTED_MODULE_0__["default"].context(initFn);
 }
 function initAppOnReady(initFn) {
   function main() {
-    jquery__WEBPACK_IMPORTED_MODULE_0___default()(initFn);
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () {
+        return initFn();
+      });
+    } else {
+      initFn();
+    }
   }
   initApp(main);
 }
@@ -9356,8 +9370,6 @@ var ELEMENTOR_READY_INTERVAL = 500;
 var MAX_POLL_TIMEOUT = 30000;
 var registerElementorWidgets = function registerElementorWidgets() {
   (0,_utils_backgroundAppUtils__WEBPACK_IMPORTED_MODULE_2__.initBackgroundApp)(function () {
-    var FormWidget;
-    var MeetingsWidget;
     var leadinSelectFormItemView = (0,_elementor_elementorWidget__WEBPACK_IMPORTED_MODULE_0__["default"])(
     //@ts-expect-error global
     window.elementor, {
@@ -9365,10 +9377,11 @@ var registerElementorWidgets = function registerElementorWidgets() {
       controlSelector: '.elementor-hbspt-form-selector',
       containerSelector: '.hubspot-form-edit-mode'
     }, function (controlContainer, widgetContainer, setValue) {
-      FormWidget = new _elementor_FormWidget_registerFormWidget__WEBPACK_IMPORTED_MODULE_1__["default"](controlContainer, widgetContainer, setValue);
-      FormWidget.render();
-    }, function () {
-      FormWidget.done();
+      var formWidget = new _elementor_FormWidget_registerFormWidget__WEBPACK_IMPORTED_MODULE_1__["default"](controlContainer, widgetContainer, setValue);
+      formWidget.render();
+      return formWidget;
+    }, function (formWidget) {
+      formWidget.done();
     });
     var leadinSelectMeetingItemView = (0,_elementor_elementorWidget__WEBPACK_IMPORTED_MODULE_0__["default"])(
     //@ts-expect-error global
@@ -9377,10 +9390,11 @@ var registerElementorWidgets = function registerElementorWidgets() {
       controlSelector: '.elementor-hbspt-meeting-selector',
       containerSelector: '.hubspot-meeting-edit-mode'
     }, function (controlContainer, widgetContainer, setValue) {
-      MeetingsWidget = new _elementor_MeetingWidget_registerMeetingWidget__WEBPACK_IMPORTED_MODULE_3__["default"](controlContainer, widgetContainer, setValue);
-      MeetingsWidget.render();
-    }, function () {
-      MeetingsWidget.done();
+      var meetingsWidget = new _elementor_MeetingWidget_registerMeetingWidget__WEBPACK_IMPORTED_MODULE_3__["default"](controlContainer, widgetContainer, setValue);
+      meetingsWidget.render();
+      return meetingsWidget;
+    }, function (meetingsWidget) {
+      meetingsWidget.done();
     });
     //@ts-expect-error global
     window.elementor.addControlView('leadinformselect', leadinSelectFormItemView);

@@ -26,6 +26,7 @@ class PageHooks {
 		}
 		add_filter( 'script_loader_tag', array( $this, 'add_id_to_tracking_code' ), 10, 2 );
 		add_filter( 'script_loader_tag', array( $this, 'add_defer_to_forms_script' ), 10, 2 );
+		add_filter( 'script_loader_tag', array( $this, 'add_crossorigin_to_app_embedder' ), 10, 2 );
 		add_shortcode( 'hubspot', array( $this, 'leadin_add_hubspot_shortcode' ) );
 	}
 
@@ -137,6 +138,24 @@ class PageHooks {
 	public function add_defer_to_forms_script( $tag, $handle ) {
 		if ( AssetsManager::FORMS_SCRIPT === $handle || AssetsManager::FORMS_V4_SCRIPT === $handle ) {
 			$tag = str_replace( 'src', 'defer src', $tag );
+		}
+		return $tag;
+	}
+
+	/**
+	 * Load the integrated app embedder in CORS mode so every request for it shares one cache variant.
+	 *
+	 * @param String $tag tag name.
+	 * @param String $handle handle.
+	 */
+	public function add_crossorigin_to_app_embedder( $tag, $handle ) {
+		if ( AssetsManager::APP_EMBEDDER === $handle ) {
+			$tag = preg_replace(
+				'/<script(?![^>]*\scrossorigin)(?=[^>]*\ssrc=)/',
+				'<script crossorigin="anonymous"',
+				$tag,
+				1
+			);
 		}
 		return $tag;
 	}

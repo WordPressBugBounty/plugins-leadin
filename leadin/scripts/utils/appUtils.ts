@@ -1,4 +1,3 @@
-import $ from 'jquery';
 import Raven, { configureRaven } from '../lib/Raven';
 
 export function initApp(initFn: Function) {
@@ -8,7 +7,11 @@ export function initApp(initFn: Function) {
 
 export function initAppOnReady(initFn: (...args: any[]) => void) {
   function main() {
-    $(initFn);
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => initFn());
+    } else {
+      initFn();
+    }
   }
   initApp(main);
 }

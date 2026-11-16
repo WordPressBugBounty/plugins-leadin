@@ -209,6 +209,19 @@ class Proxy_Mappings {
 				header( $passthrough_header['name'] . ': ' . $passthrough_header['value'], $passthrough_header['replace'] );
 			}
 
+			$content_type = $response_headers['content-type'] ?? '';
+			if ( strpos( $content_type, 'text/markdown' ) === 0 ) {
+				if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+					define( 'DONOTCACHEPAGE', true );
+				}
+				if ( ! defined( 'DONOTCACHEDB' ) ) {
+					define( 'DONOTCACHEDB', true );
+				}
+				if ( ! defined( 'DONOTCACHEOBJECT' ) ) {
+					define( 'DONOTCACHEOBJECT', true );
+				}
+			}
+
 			status_header( $http_code );
 			header( 'X-HS-WP-Plugin-Proxy-URL: ' . $target_url );
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped

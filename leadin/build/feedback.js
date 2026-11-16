@@ -593,18 +593,21 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   "initApp": () => (/* binding */ initApp),
 /* harmony export */   "initAppOnReady": () => (/* binding */ initAppOnReady)
 /* harmony export */ });
-/* harmony import */ var jquery__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! jquery */ "jquery");
-/* harmony import */ var jquery__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(jquery__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _lib_Raven__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../lib/Raven */ "./scripts/lib/Raven.ts");
-
+/* harmony import */ var _lib_Raven__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../lib/Raven */ "./scripts/lib/Raven.ts");
 
 function initApp(initFn) {
-  (0,_lib_Raven__WEBPACK_IMPORTED_MODULE_1__.configureRaven)();
-  _lib_Raven__WEBPACK_IMPORTED_MODULE_1__["default"].context(initFn);
+  (0,_lib_Raven__WEBPACK_IMPORTED_MODULE_0__.configureRaven)();
+  _lib_Raven__WEBPACK_IMPORTED_MODULE_0__["default"].context(initFn);
 }
 function initAppOnReady(initFn) {
   function main() {
-    jquery__WEBPACK_IMPORTED_MODULE_0___default()(initFn);
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () {
+        return initFn();
+      });
+    } else {
+      initFn();
+    }
   }
   initApp(main);
 }

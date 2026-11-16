@@ -1,3 +1,9 @@
+= 11.3.82 (2026-11-03) =
+* Fix HubSpot widgets intermittently failing to load in the Elementor editor with a CORS error by loading the embedder script with crossorigin="anonymous", so a cached no-CORS copy is never reused for a CORS request
+
+= 11.3.78 (2026-09-17) =
+* Fix Elementor HubSpot blocks not reopening in edit mode after being deselected, caused by an unguarded teardown throwing inside the editor's destroy chain
+
 = 11.3.75 (2026-09-16) =
 * Fix Elementor HubSpot form and meeting blocks not being selectable in the editor when the embed renders as an iframe
 
@@ -297,10 +303,4 @@ Strip cf-connecting-ip header from reverse proxied requests
 
 = 9.0.20 (2022-08-30) =
 * Remove tests folder and composer.phar file
-
-= 9.0.0 (2022-08-29) =
-* Added HusbSpot Elementor widgets
-
-= 8.16.25 (2022-08-19) =
-* Fixes the headers missing issue by tying the script with a hook
 
