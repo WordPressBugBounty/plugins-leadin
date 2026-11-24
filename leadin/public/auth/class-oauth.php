@@ -7,6 +7,7 @@ use Leadin\data\Portal_Options;
 use Leadin\auth\OAuthCrypto;
 use Leadin\admin\Routing;
 use Leadin\admin\MenuConstants;
+use Leadin\api\Access_Token_Api_Controller;
 
 /**
  * Class managing OAuth2 authorization
@@ -22,6 +23,8 @@ class OAuth {
 		$encrypted_refresh_token = OAuthCrypto::encrypt( $refresh_token );
 		Portal_Options::set_refresh_token( $encrypted_refresh_token );
 
+		delete_transient( Access_Token_Api_Controller::CACHE_KEY );
+
 		Portal_Options::set_last_authorize_time();
 	}
 
@@ -30,6 +33,8 @@ class OAuth {
 	 */
 	public static function deauthorize() {
 		Portal_Options::delete_refresh_token();
+
+		delete_transient( Access_Token_Api_Controller::CACHE_KEY );
 
 		Portal_Options::set_last_deauthorize_time();
 	}

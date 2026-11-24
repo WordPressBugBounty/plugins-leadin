@@ -1,3 +1,6 @@
+= 11.3.84 (2026-11-23) =
+* Fix HubSpot plugin repeatedly showing an authentication error that a reset could not clear, by removing the cached access token when the plugin connects or disconnects
+
 = 11.3.82 (2026-11-03) =
 * Fix HubSpot widgets intermittently failing to load in the Elementor editor with a CORS error by loading the embedder script with crossorigin="anonymous", so a cached no-CORS copy is never reused for a CORS request
 
@@ -300,7 +303,4 @@ Strip cf-connecting-ip header from reverse proxied requests
 
 = 9.0.72 (2022-09-09) =
 * Prevent sidebar from rendering when not post or page
-
-= 9.0.20 (2022-08-30) =
-* Remove tests folder and composer.phar file
 
