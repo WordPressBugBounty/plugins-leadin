@@ -6,7 +6,7 @@ Tags: CRM, Marketing, Live Chat, Forms, Analytics
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.2
-Stable tag: 11.3.84
+Stable tag: 11.3.85
 
 The CRM, Sales, and Marketing WordPress plugin to grow your business better.
 
@@ -395,12 +395,12 @@ Please visit the <a href="https://community.hubspot.com/?utm_source=wordpress-pl
 == Changelog ==
 
 <a href="http://plugins.svn.wordpress.org/leadin/trunk/changelog.txt" target="_blank">Full changelog here</a>
-- Current version: 11.3.84
-- Version release date: 2026-11-23
+- Current version: 11.3.85
+- Version release date: 2026-11-26
+
+= 11.3.85 (2026-11-26) =
+* Fix exact reverse proxy mappings returning a 404 for URLs with query strings, and preserve tracking parameters when forwarding to HubSpot.
 
 = 11.3.84 (2026-11-23) =
 * Fix HubSpot plugin repeatedly showing an authentication error that a reset could not clear, by removing the cached access token when the plugin connects or disconnects
-
-= 11.3.82 (2026-11-03) =
-* Fix HubSpot widgets intermittently failing to load in the Elementor editor with a CORS error by loading the embedder script with crossorigin="anonymous", so a cached no-CORS copy is never reused for a CORS request
 

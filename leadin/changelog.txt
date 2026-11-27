@@ -1,3 +1,6 @@
+= 11.3.85 (2026-11-26) =
+* Fix exact reverse proxy mappings returning a 404 for URLs with query strings, and preserve tracking parameters when forwarding to HubSpot.
+
 = 11.3.84 (2026-11-23) =
 * Fix HubSpot plugin repeatedly showing an authentication error that a reset could not clear, by removing the cached access token when the plugin connects or disconnects
 
@@ -300,7 +303,4 @@ Strip cf-connecting-ip header from reverse proxied requests
 
 = 9.0.74 (2022-09-09) =
 * Add filter to pass additional query parameters to iframe
-
-= 9.0.72 (2022-09-09) =
-* Prevent sidebar from rendering when not post or page
 

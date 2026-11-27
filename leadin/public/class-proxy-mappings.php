@@ -306,7 +306,7 @@ class Proxy_Mappings {
 			return $pattern;
 		}
 		// When no wildcard is present, match exactly.
-		return '~^' . preg_quote( $wp_path, '~' ) . '$~';
+		return '~^' . preg_quote( $wp_path, '~' ) . '/*(?:\?.*)?$~';
 	}
 
 	/**
@@ -323,6 +323,7 @@ class Proxy_Mappings {
 	 * @return string The new path.
 	 */
 	private function get_new_hs_path( $hs_path, $matches, $original_request_uri ) {
+		$new_path = $hs_path;
 		// If the HubSpot path contains a wildcard '*' then replace it.
 		if ( strpos( $hs_path, '*' ) !== false ) {
 			// If there's a captured value, use it; otherwise use an empty string.
@@ -337,16 +338,13 @@ class Proxy_Mappings {
 			if ( empty( $replacement ) ) {
 				$new_path = rtrim( $new_path, '/' );
 			}
-
-			// Append the query string from the original URI, if present.
-			$query_string = wp_parse_url( $original_request_uri, PHP_URL_QUERY );
-			if ( $query_string ) {
-				$new_path .= '?' . $query_string;
-			}
-			return $new_path;
 		}
-		// If there's no wildcard in the HubSpot path, return it as-is.
-		return $hs_path;
+
+		$query_string = wp_parse_url( $original_request_uri, PHP_URL_QUERY );
+		if ( is_string( $query_string ) && '' !== $query_string ) {
+			$new_path .= '?' . $query_string;
+		}
+		return $new_path;
 	}
 
 	/**
